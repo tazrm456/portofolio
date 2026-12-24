@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101a2b" />
+  <title>Tazrm — Personal Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+
+
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="tazrm home">
+        <img src="assets/logo.png" alt="Brand Logo" class="brand-mark">
+        <span><strong>Tazrm</strong><small>PERSONAL WORKSPACE</small></span>
+      </a>
+
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-item active" data-page="dashboard"><span class="nav-icon">▦</span>Overview</button>
+        <button class="nav-item" data-page="schedule"><span class="nav-icon">◷</span>Schedule</button>
+        <button class="nav-item" data-page="daily"><span class="nav-icon">▤</span>Daily Schedule</button>
+        <button class="nav-item" data-page="academic"><span class="nav-icon">⌂</span>Academic schedule</button>
+        <button class="nav-item" data-page="future"><span class="nav-icon">◎</span>Future target</button>
+        <button class="nav-item" data-page="library"><span class="nav-icon">▱</span>Digital library</button>
+        <button class="nav-item" data-page="personal"><span class="nav-icon">◇</span>Personal space</button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="workspace-label">SYSTEM</div>
+        <button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span>Settings</button>
+        <div class="sidebar-user">
+          <div class="avatar">M</div>
+          <div class="user-copy"><strong>Mumtaz</strong><small>Personal workspace</small></div>
+          <button class="icon-button" id="themeToggle" title="Toggle theme" aria-label="Toggle theme">◐</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="icon-button menu-toggle" id="menuToggle" aria-label="Open navigation">☰</button>
+        <div class="breadcrumb"><span>tazrm</span><i>/</i><strong id="pageCrumb">Overview</strong></div>
+        <div class="topbar-actions">
+          <div class="top-avatar">M</div>
+        </div>
+      </header>
+
+      <div class="content" id="content">
+        <!-- OVERVIEW -->
+        <section class="page-section active" id="page-dashboard">
+          <div class="welcome-row">
+            <div>
+              <p class="eyebrow" id="todayLabel">PERSONAL COMMAND CENTER</p>
+              <h1>Good day, Mumtaz<span>.</span></h1>
+              <p class="muted"></p>
+            </div>
+          
+          </div>
+
+     <div class="stat-grid">
+       <article class="stat-card">
+          <div class="stat-top">
+               <span id="statTrack1Label">IELTS Progress</span>
+               <span class="stat-icon blue">文</span>
+          </div>
+          <strong id="statIelts">0%</strong>
+          <small id="statIeltsSub">0 / 0 selesai</small>
+       </article>
+
+       <article class="stat-card">
+          <div class="stat-top">
+               <span id="statTrack2Label">AS/A Level Progress</span>
+               <span class="stat-icon violet">⚗</span>
+          </div>
+          <strong id="statALevel">0%</strong>
+          <small id="statALevelSub">0 / 0 selesai</small>
+       </article>
+
+       <article class="stat-card">
+          <div class="stat-top">
+               <span>Jadwal Aktif</span>
+               <span class="stat-icon amber">◷</span>
+          </div>
+          <strong id="statSchedule">0</strong>
+          <small>Item belum selesai</small>
+       </article>
+
+       <article class="stat-card">
+          <div class="stat-top">
+               <span>Future Target</span>
+               <span class="stat-icon green">◎</span>
+          </div>
+          <strong id="statColleges">0</strong>
+          <small>Daftar kuliah &amp; beasiswa</small>
+       </article>
+      </div>
+
+
+          <div class="dashboard-grid">
+            <section class="panel">
+              <div class="panel-heading"><div><p class="eyebrow">LONG-TERM</p><h2>Prioritas &amp; jadwal</h2></div><button class="text-button" data-goto="schedule">Lihat semua ↗</button></div>
+              <div id="dashboardSchedule" class="task-list"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-heading"><div><p class="eyebrow">SENIN – SABTU</p><h2>Jadwal pelajaran</h2></div><button class="text-button" data-goto="daily">Detail ↗</button></div>
+              <div id="dashboardDaily" class="simple-list"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-heading"><div><p class="eyebrow">STUDY TRACKER</p><h2>Academic schedule</h2></div><button class="text-button" data-goto="academic">Buka dashboard ↗</button></div>
+              <div id="dashboardAcademic" class="project-list"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-heading"><div><p class="eyebrow">SHORTCUTS</p><h2>Quick access</h2></div></div>
+              <div class="quick-grid">
+                <button data-goto="academic"><span>⌂</span>Academic</button>
+                <button data-goto="future"><span>◎</span>Future target</button>
+                <button data-goto="daily"><span>▤</span>Jadwal pelajaran</button>
+                <button data-goto="personal"><span>◇</span>Personal</button>
+              </div>
+            </section>
+          </div>
+          <p class="footer-note">tazrm workspace · Your information stays in this browser in this demo.</p>
+        </section>
+
+        <!-- SCHEDULE (JANGKA PANJANG & TUGAS) -->
+        <section class="page-section" id="page-schedule">
+          <div class="page-heading">
+            <div><p class="eyebrow">LONG-TERM PLAN</p><h1>Schedule</h1><p class="muted">Jadwal jangka panjang dan daftar tugas.</p></div>
+          
+          </div>
+          <div class="two-column">
+            <section class="panel">
+              <div class="panel-heading"><div><p class="eyebrow">JADWAL JANGKA PANJANG</p><h2>Semua agenda</h2></div><button class="text-button" data-action="new-schedule">＋ Tambah jadwal</button></span></div>
+              <div id="allSchedule" class="task-list"></div>
+              
+            </section>
+            <section class="panel">
+              <div class="panel-heading"><div><p class="eyebrow">TUGAS</p><h2>Daftar tugas</h2></div><button class="text-button" data-action="new-task">＋ Tambah tugas</button></div>
+              <div id="allTasks" class="task-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- JADWAL PELAJARAN SENIN–SABTU -->
+        <section class="page-section" id="page-daily">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">SENIN – SABTU</p>
+              <h1>Jadwal pelajaran</h1>
+              <p class="muted">Atur jadwal pelajaran hari Senin sampai Sabtu, jam, dan mata pelajaran.</p>
+            </div>
+            <button class="button button-primary" data-action="new-lesson">＋ Tambah pelajaran</button>
+          </div>
+
+          <div class="panel" style="margin-bottom:16px;">
+            <div id="dayFilterBar" style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button type="button" class="button button-secondary" data-day-filter="Senin">Senin</button>
+              <button type="button" class="button button-secondary" data-day-filter="Selasa">Selasa</button>
+              <button type="button" class="button button-secondary" data-day-filter="Rabu">Rabu</button>
+              <button type="button" class="button button-secondary" data-day-filter="Kamis">Kamis</button>
+              <button type="button" class="button button-secondary" data-day-filter="Jumat">Jumat</button>
+              <button type="button" class="button button-secondary" data-day-filter="Sabtu">Sabtu</button>
+            </div>
+          </div>
+
+          <section class="panel">
+            <div id="dailyList" class="simple-list"></div>
+          </section>
+        </section>
+
+        <!-- ACADEMIC SCHEDULE (JUDUL TRACK BEBAS DIUBAH) -->
+        <section class="page-section" id="page-academic">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">STUDY DASHBOARD</p>
+              <h1>Academic schedule</h1>
+            
+            </div>
+            <button class="button button-primary" data-action="new-study">＋ Tambah sesi belajar</button>
+          </div>
+
+          <div class="two-column">
+            <section class="panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">TRACK 1</p>
+                  <h2 id="trackTitle1">IELTS</h2>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="count-pill" id="ieltsPill">0%</span>
+                  <button type="button" class="text-button" data-rename-track="track1">Ubah judul</button>
+                </div>
+              </div>
+              <div id="ieltsSummary" class="project-list"></div>
+              <hr style="border:0;border-top:1px solid var(--line);margin:14px 0;">
+              <div id="ieltsList" class="simple-list"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">TRACK 2</p>
+                  <h2 id="trackTitle2">AS Level</h2>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="count-pill" id="aLevelPill">0%</span>
+                  <button type="button" class="text-button" data-rename-track="track2">Ubah judul</button>
+                </div>
+              </div>
+              <div id="aLevelSummary" class="project-list"></div>
+              <hr style="border:0;border-top:1px solid var(--line);margin:14px 0;">
+              <div id="aLevelList" class="simple-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- FUTURE TARGET (DAFTAR KULIAH) -->
+        <section class="page-section" id="page-future">
+          <div class="page-heading">
+            <div><p class="eyebrow">UNIVERSITY &amp; SCHOLARSHIPS</p><h1>Future target</h1></div>
+            <button class="button button-primary" data-action="new-college">＋ Tambah target</button>
+          </div>
+          <div class="project-grid" id="collegesGrid"></div>
+        </section>
+
+        <!-- DIGITAL LIBRARY -->
+        <section class="page-section" id="page-library">
+          <div class="page-heading">
+            <div><p class="eyebrow">KNOWLEDGE MANAGEMENT</p><h1>Digital library</h1></div>
+            <button class="button button-primary" data-action="new-resource">＋ Add resource</button>
+          </div>
+          <section class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">RESOURCE INDEX</p><h2>Saved resources</h2></div></div>
+            <div id="resourcesList" class="resource-list"></div>
+          </section>
+          <div class="notice"><strong>Storage note</strong><p>This starter version stores resource links and metadata only. Connect private cloud storage before uploading confidential documents.</p></div>
+        </section>
+
+        <!-- PERSONAL SPACE (ACCOUNTS & GOALS) -->
+        <section class="page-section" id="page-personal">
+          <div class="page-heading">
+            <div><p class="eyebrow">PRIVATE SPACE</p><h1>Personal space</h1></div>
+            <div style="display:flex;gap:8px;">
+              <button class="button button-secondary" data-action="new-goal">＋ Tambah goal</button>
+              <button class="button button-primary" data-action="new-account">＋ Tambah akun</button>
+            </div>
+          </div>
+    
+          
+          <div class="two-column">
+            <section class="panel">
+              <div class="panel-heading"><div><p class="eyebrow">AKUN &amp; AKSES</p><h2>Username / Password</h2></div></div>
+              <div id="accountsList" class="simple-list"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-heading"><div><p class="eyebrow">LONG-TERM DIRECTION</p><h2>Goals</h2></div></div>
+              <div id="goalsList" class="goal-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section class="page-section" id="page-settings">
+          <div class="page-heading"><div><p class="eyebrow">CONFIGURATION</p><h1>Settings</h1></div></div>
+          <div class="two-column">
+            <section class="panel"><div class="panel-heading"><div><p class="eyebrow">PREFERENCES</p><h2>Appearance</h2></div></div><div class="setting-row"><div><strong>Theme</strong><small>Switch between light and dark mode.</small></div><button class="button button-secondary" id="settingsTheme">Toggle theme</button></div></section>
+            <section class="panel"><div class="panel-heading"><div><p class="eyebrow">LOCAL DATA</p><h2>Demo workspace</h2></div></div><p class="muted small">Export or reset the sample data stored in this browser.</p><div class="settings-actions"><button class="button button-secondary" id="exportData">Export JSON</button><button class="button button-danger" id="resetData">Reset demo data</button></div></section>
+          </div>
+          
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL (SATU-SATUNYA) -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <form class="modal" id="entryForm">
+      <div class="modal-header">
+        <div><p class="eyebrow" id="modalEyebrow">NEW ITEM</p><h2 id="modalTitle">Create item</h2></div>
+        <button type="button" class="icon-button" id="closeModal" aria-label="Close">×</button>
+      </div>
+      <div id="modalFields" class="modal-fields"></div>
+      <div class="modal-actions">
+        <button type="button" class="button button-danger" id="deleteEntryBtn" style="display:none; margin-right:auto;">Delete</button>
+        <button type="button" class="button button-secondary" id="cancelModal">Cancel</button>
+        <button type="submit" class="button button-primary">Save item</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>

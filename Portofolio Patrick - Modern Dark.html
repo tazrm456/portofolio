@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TAZRM</title>
+    
+    <!-- Google Fonts: Poppins & Space Grotesk -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Remix Icon (Gaya ikon khas Bedimcode) -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+       tailwind.config = {
+        theme: {
+         extend: {
+                fontFamily: {
+                sans: ['Poppins', 'sans-serif'],
+                display: ['Space Grotesk', 'sans-serif'],
+             },
+                colors: {
+                accent: {
+                    DEFAULT: '#3b82f6', // Biru cerah (utama)
+                    hover: '#2563eb',   // Biru sedikit lebih gelap saat di-hover
+                    glow: 'rgba(59, 130, 246, 0.25)', // Efek glow biru
+                },
+                dark: {
+                    bg: '#171717',
+                    surface: '#1e1e1e',
+                    card: '#242424',
+                    border: '#303030',
+                    }
+             }
+            }
+     }
+    }
+    </script>
+
+    <style>
+        /* Kustomisasi Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #171717;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #303030;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00a0c8;
+        }
+
+        /* Bentuk Geometris / Hexagon untuk Avatar (khas desain Mumtaz Bedimcode) */
+        .hex-clip {
+            clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+        }
+
+        /* Efek Animasi Scroll Reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: all 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Indikator Link Aktif di Header */
+        .nav-link.active-link {
+            color: #0089c8;
+        }
+        .nav-link.active-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: #00a0c8;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="bg-dark-bg text-neutral-200 font-sans antialiased selection:bg-accent selection:text-dark-bg overflow-x-hidden">
+
+    <!-- ==================== HEADER & NAVIGASI ==================== -->
+    <header id="header" class="fixed top-0 left-0 w-full z-50 transition-all duration-300 border-b border-transparent">
+        <nav class="max-w-6xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between">
+            <!-- Logo -->
+            <a href="#beranda" class="font-display text-2xl font-bold tracking-tight text-white flex items-center gap-1 group">
+                Tazrm<span class="text-accent text-3xl leading-none group-hover:scale-125 transition-transform">.</span>
+            </a>
+
+            <!-- Menu Desktop -->
+            <ul class="hidden md:flex items-center gap-8 text-sm font-medium text-neutral-300">
+                <li><a href="#beranda" class="nav-link relative py-1 hover:text-accent transition-colors active-link">Beranda</a></li>
+                <li><a href="#tentang" class="nav-link relative py-1 hover:text-accent transition-colors">Tentang</a></li>
+                <li><a href="#layanan" class="nav-link relative py-1 hover:text-accent transition-colors">Layanan</a></li>
+                <li><a href="#proyek" class="nav-link relative py-1 hover:text-accent transition-colors">Proyek</a></li>
+                <li><a href="#kontak" class="nav-link relative py-1 hover:text-accent transition-colors">Kontak</a></li>
+            </ul>
+
+            <!-- Tombol CTA Desktop (Opsional) -->
+            <a href="#kontak" class="hidden md:inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-accent text-dark-bg font-semibold text-sm hover:bg-accent-hover transition-all shadow-lg shadow-accent/20">
+                <span>Hubungi</span>
+                <i class="ri-arrow-right-up-line"></i>
+            </a>
+
+            <!-- Tombol Hamburger Mobile -->
+            <button id="nav-toggle" aria-label="Buka Menu" class="md:hidden w-11 h-11 rounded-xl bg-dark-surface border border-dark-border flex items-center justify-center text-white text-2xl hover:border-accent hover:text-accent transition-colors">
+                <i class="ri-menu-4-line"></i>
+            </button>
+        </nav>
+
+        <!-- Mobile Drawer Menu -->
+        <div id="nav-menu" class="fixed top-0 right-[-100%] w-72 h-screen bg-dark-surface/95 backdrop-blur-xl border-l border-dark-border z-50 p-8 flex flex-col justify-between transition-all duration-300 ease-in-out shadow-2xl">
+            <div>
+                <div class="flex items-center justify-between mb-12">
+                    <span class="font-display text-2xl font-bold text-white">TAZRM<span class="text-accent">.</span></span>
+                    <button id="nav-close" aria-label="Tutup Menu" class="w-10 h-10 rounded-xl bg-dark-card border border-dark-border flex items-center justify-center text-xl text-neutral-300 hover:text-accent hover:border-accent transition-colors">
+                        <i class="ri-close-line"></i>
+                    </button>
+                </div>
+
+                <ul class="flex flex-col gap-5 text-base font-medium text-neutral-300">
+                    <li><a href="#beranda" class="mobile-link block py-1 hover:text-accent transition-colors">Beranda</a></li>
+                    <li><a href="#tentang" class="mobile-link block py-1 hover:text-accent transition-colors">Tentang</a></li>
+                    <li><a href="#layanan" class="mobile-link block py-1 hover:text-accent transition-colors">Layanan</a></li>
+                    <li><a href="#proyek" class="mobile-link block py-1 hover:text-accent transition-colors">Proyek</a></li>
+                    <li><a href="#kontak" class="mobile-link block py-1 hover:text-accent transition-colors">Kontak</a></li>
+                </ul>
+            </div>
+
+            <div class="pt-6 border-t border-dark-border">
+                <p class="text-xs text-neutral-500 mb-3">Terhubung dengan saya:</p>
+                <div class="flex gap-3">
+                    <a href="https://github.com/tazrm456/" target="_blank" rel="noopener noreferrer" class="w-10 h-10 rounded-lg bg-dark-card flex items-center justify-center text-neutral-300 hover:bg-accent hover:text-dark-bg transition-colors"><i class="ri-github-fill text-lg"></i></a>
+                    <a href="https://www.linkedin.com/in/mumtaz-raziq-mahdiya/" target="_blank" rel="noopener noreferrer" class="w-10 h-10 rounded-lg bg-dark-card flex items-center justify-center text-neutral-300 hover:bg-accent hover:text-dark-bg transition-colors"><i class="ri-linkedin-fill text-lg"></i></a>
+                    <a href="https://www.instagram.com/tazrm2023/" target="_blank" rel="noopener noreferrer" class="w-10 h-10 rounded-lg bg-dark-card flex items-center justify-center text-neutral-300 hover:bg-accent hover:text-dark-bg transition-colors"><i class="ri-instagram-line text-lg"></i></a>
+                </div>
+            </div>
+        </div>
+        <!-- Overlay Gelap saat Menu Mobile Aktif -->
+        <div id="nav-overlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 hidden opacity-0 transition-opacity duration-300"></div>
+    </header>
+
+    <main>
+        <!-- ==================== BAGIAN BERANDA (HERO) ==================== -->
+        <section id="beranda" class="min-h-screen pt-28 pb-16 flex items-center relative overflow-hidden">
+            <!-- Efek Cahaya Latar Belakang -->
+            <div class="absolute top-20 right-[-10%] w-96 h-96 bg-accent/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute bottom-10 left-[-10%] w-80 h-80 bg-accent/5 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="max-w-6xl mx-auto px-5 sm:px-8 w-full grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-8 items-center">
+                <!-- Kolom Kiri: Teks & CTA -->
+                <div class="order-2 lg:order-1 text-center lg:text-left reveal">
+                
+
+                    <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight mb-3">
+                        Saya <span class="text-accent">Mumtaz Raziq Mahdiya</span>
+                    </h1>
+                    <h2 class="text-xl sm:text-2xl font-medium text-neutral-300 mb-6">
+                       Student | Developer | Research Enthusiast
+                    </h2>
+
+                    <p class="text-neutral-400 text-base sm:text-lg max-w-xl mx-auto lg:mx-0 mb-8 leading-relaxed">
+                        Saya adalah Mumtaz, pelajar yang Memiliki pengalaman dalam membuat Website berbasis HTML dan sering melakukan research mengenai kesehatan dan kimia.
+
+                    <!-- Tombol CTA -->
+                    <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 mb-10">
+                        <a href="#kontak" class="px-7 py-3.5 rounded-xl bg-accent text-dark-bg font-semibold hover:bg-accent-hover transition-all shadow-lg shadow-accent/25 flex items-center gap-2">
+                            <span>Hubungi Saya</span>
+                            <i class="ri-send-plane-fill"></i>
+                        </a>
+                        <a href="#proyek" class="px-7 py-3.5 rounded-xl bg-dark-surface border border-dark-border text-white font-semibold hover:border-accent hover:text-accent transition-all flex items-center gap-2">
+                            <span>Lihat Proyek</span>
+                            <i class="ri-arrow-down-line"></i>
+                        </a>
+                    </div>
+
+                    <!-- Ikon Media Sosial -->
+                    <div class="flex items-center justify-center lg:justify-start gap-4">
+                        <span class="text-xs uppercase tracking-widest text-neutral-500 hidden sm:inline">Ikuti saya:</span>
+                        <a href="https://github.com/tazrm456/" target="_blank" rel="noopener noreferrer" aria-label="GitHub" class="w-11 h-11 rounded-xl bg-dark-surface border border-dark-border flex items-center justify-center text-neutral-300 hover:bg-accent hover:text-dark-bg hover:border-accent hover:-translate-y-1 transition-all">
+                            <i class="ri-github-fill text-xl"></i>
+                        </a>
+                        <a href="https://www.linkedin.com/in/mumtaz-raziq-mahdiya/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="w-11 h-11 rounded-xl bg-dark-surface border border-dark-border flex items-center justify-center text-neutral-300 hover:bg-accent hover:text-dark-bg hover:border-accent hover:-translate-y-1 transition-all">
+                            <i class="ri-linkedin-fill text-xl"></i>
+                        </a>
+                        <a href="https://www.instagram.com/tazrm2023/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="w-11 h-11 rounded-xl bg-dark-surface border border-dark-border flex items-center justify-center text-neutral-300 hover:bg-accent hover:text-dark-bg hover:border-accent hover:-translate-y-1 transition-all">
+                            <i class="ri-instagram-line text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan: Avatar Geometris Hexagon -->
+                <div class="order-1 lg:order-2 flex justify-center reveal">
+                    <div class="relative w-72 h-72 sm:w-96 sm:h-96 flex items-center justify-center">
+                        <!-- Garis Luar Geometris -->
+                        <div class="absolute inset-0 hex-clip bg-gradient-to-tr from-accent via-accent/30 to-transparent p-[2px] animate-pulse" style="animation-duration: 4s;">
+                            <div class="w-full h-full hex-clip bg-dark-bg"></div>
+                        </div>
+                        <!-- Isi Hexagon -->
+                        <div class="relative w-[92%] h-[92%] hex-clip bg-gradient-to-b from-dark-card to-dark-surface overflow-hidden shadow-2xl">
+                            <img 
+                                src="assets/Pasfoto.jpg" 
+                                alt="Foto Profil Mumtaz"
+                                onerror="this.src='https://placehold.co/600x600/1e1e1e/00c896?text=Mumtaz'"
+                                class="w-full h-full object-cover object-top scale-105 hover:scale-110 transition-transform duration-700"
+                            >
+                        </div>
+
+                        <!-- Badge Melayang 1 -->
+                        <div class="absolute -bottom-2 -left-2 sm:left-2 bg-dark-surface/90 backdrop-blur-md border border-dark-border rounded-2xl p-3.5 shadow-xl flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-accent/15 text-accent flex items-center justify-center text-xl">
+                                <i class="ri-code-s-slash-line"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-neutral-400">Web Developer</p>
+                                <p class="text-sm font-bold text-white">HTML, CSS, JS</p>
+                            </div>
+                        </div>
+
+                        <!-- Badge Melayang 2 -->
+                        <div class="absolute top-6 -right-2 sm:right-0 bg-dark-surface/90 backdrop-blur-md border border-dark-border rounded-2xl p-3.5 shadow-xl flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-accent/15 text-accent flex items-center justify-center text-xl">
+                                <i class="ri-award-line"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-neutral-400">Prestasi Nasional</p>
+                                <p class="text-sm font-bold text-white">5+ Prestasi</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== BAGIAN TENTANG (ABOUT) ==================== -->
+        <section id="tentang" class="py-24 bg-dark-surface/50 border-y border-dark-border/50">
+            <div class="max-w-6xl mx-auto px-5 sm:px-8">
+                <div class="text-center mb-16 reveal">
+                    <span class="text-accent font-medium text-sm uppercase tracking-widest">Perkenalan</span>
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-2">Tentang Saya</h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-18 items-center">
+                    <!-- Gambar Ilustrasi/Profil -->
+                    <div class="flex justify-center reveal">
+                        <div class="relative w-full max-w-md aspect-[4/3] rounded-3xl overflow-hidden border border-dark-border bg-dark-card p-3 shadow-2x2">
+                            <img 
+                                src="assets/Kenalan.jpg"
+                                alt="Ruang kerja developer"
+                                onerror="this.src='https://placehold.co/800x600/242424/00c896?text=Workspace'"
+                                class="w-full h-full object-cover rounded-2xl"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Deskripsi & Statistik -->
+                    <div class="reveal">
+                        
+                        <p class="text-neutral-400 leading-relaxed mb-6">
+                            Saya adalah Mumtaz Raziq Mahdiya, seorang pelajar yang berasal dari Bangka Belitung yang menempu pendidikan di SMA Taruna Nusantara Nusantara Kampus Malang yang memiliki minat serta mengikuti kompetisi yang berkaitan pada pengembangan teknologi, ilmu pengetahuan, dan penelitian. Memiliki pengalaman dalam membuat Website berbasis HTML dan sering melakukan research mengenai kesehatan dan kimia.
+                        </p>
+                        
+
+                        <!-- Statistik Ringkas -->
+                        <div class="grid grid-cols-3 gap-4 mb-8">
+                            <div class="bg-dark-card border border-dark-border rounded-2xl p-4 text-center hover:border-accent/50 transition-colors">
+                                <h4 class="font-display text-2xl sm:text-3xl font-bold text-accent">A*</h4>
+                                <p class="text-xs sm:text-sm text-neutral-400 mt-1">Bio/Chem/Math AS/A level </p>
+                            </div>
+                            <div class="bg-dark-card border border-dark-border rounded-2xl p-4 text-center hover:border-accent/50 transition-colors">
+                                <h4 class="font-display text-2xl sm:text-3xl font-bold text-accent">5+</h4>
+                                <p class="text-xs sm:text-sm text-neutral-400 mt-1">Prestasi Nasional</p>
+                            </div>
+                            <div class="bg-dark-card border border-dark-border rounded-2xl p-4 text-center hover:border-accent/50 transition-colors">
+                                <h4 class="font-display text-2xl sm:text-3xl font-bold text-accent">3+</h4>
+                                <p class="text-xs sm:text-sm text-neutral-400 mt-1">Kegiatan Berorganisasi</p>
+                            </div>
+                        </div>
+
+                        <!-- Tombol Unduh CV -->
+                        <a href="www.google.com"  target="_blank" rel="noopener noreferrer"  onclick="showToast('Mengunduh CV_Mumtaz_2026.pdf (simulasi)...')"  class="inline-flex items-center gap-3 px-7 py-3.5 rounded-xl bg-accent text-dark-bg font-semibold hover:bg-accent-hover transition-all shadow-lg shadow-accent/20">
+                            <span>Unduh CV</span>
+        
+                            <i class="ri-download-2-line text-lg"></i>
+                        </a>
+                        
+                    </div>
+                    <h3 class="text-2xl font-display font-bold text-white mb-4">
+                           "Semua orang pasti memberi dampak, tapi dampak apa yang akan diberikan kepada orang lain."
+                        </h3>
+                </div>
+            </div>
+        </section>
+
+
+
+        <!-- ==================== BAGIAN LAYANAN (SERVICES) ==================== -->
+        <section id="layanan" class="py-24 bg-dark-surface/50 border-y border-dark-border/50">
+            <div class="max-w-6xl mx-auto px-5 sm:px-8">
+                <div class="text-center mb-16 reveal">
+                    <span class="text-accent font-medium text-sm uppercase tracking-widest">Apa yang saya tawarkan</span>
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-2">Layanan Saya</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Kartu Layanan 1 -->
+                    <article class="bg-dark-card border border-dark-border rounded-3xl p-8 text-center hover:border-accent transition-all duration-300 group reveal hover:-translate-y-2">
+                        <div class="w-16 h-16 mx-auto rounded-2xl bg-accent/10 text-accent flex items-center justify-center text-3xl mb-6 group-hover:bg-accent group-hover:text-dark-bg transition-colors">
+                            <i class="ri-layout-3-line"></i>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-white mb-3">Web Development</h3>
+                        <p class="text-neutral-400 text-sm leading-relaxed">
+                                Perancangan antarmuka modern yang intuitif dan menarik di mata pengguna menggunakan HTML dan CSS dengan fokus pada kemudahan navigasi.
+                        </p>
+                    </article>
+
+                    <!-- Kartu Layanan 2 -->
+                    <article class="bg-dark-card border border-dark-border rounded-3xl p-8 text-center hover:border-accent transition-all duration-300 group reveal hover:-translate-y-2">
+                        <div class="w-16 h-16 mx-auto rounded-2xl bg-accent/10 text-accent flex items-center justify-center text-3xl mb-6 group-hover:bg-accent group-hover:text-dark-bg transition-colors">
+                            <i class="ri-pantone-line"></i>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-white mb-3">Young Researcher</h3>
+                        <p class="text-neutral-400 text-sm leading-relaxed">
+                            Mengeksplorasi permasalahan ilmiah melalui studi literatur, eksperimen, pengumpulan data, dan analisis berbasis metode ilmiah.
+                        </p>
+                    </article>
+
+                    <!-- Kartu Layanan 3 -->
+                    <article class="bg-dark-card border border-dark-border rounded-3xl p-8 text-center hover:border-accent transition-all duration-300 group reveal hover:-translate-y-2">
+                        <div class="w-16 h-16 mx-auto rounded-2xl bg-accent/10 text-accent flex items-center justify-center text-3xl mb-6 group-hover:bg-accent group-hover:text-dark-bg transition-colors">
+                            <i class="ri-smartphone-line"></i>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-white mb-3">Community Volunteer</h3>
+                        <p class="text-neutral-400 text-sm leading-relaxed">
+                           Aktif dalam kegiatan organisasi dan kerelawanan dengan pengalaman berkolaborasi, mengoordinasikan kegiatan, serta berkontribusi dalam berbagai inisiatif komunitas.
+                        </p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== BAGIAN PROYEK (PROJECTS) ==================== -->
+        <section id="proyek" class="py-24">
+            <div class="max-w-6xl mx-auto px-5 sm:px-8">
+                <div class="text-center mb-10 reveal">
+                    <span class="text-accent font-medium text-sm uppercase tracking-widest">Karya Terbaik</span>
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-2">Proyek Terbaru</h2>
+                </div>
+
+                <!-- Filter Kategori -->
+                <div class="flex flex-wrap justify-center gap-3 mb-12 reveal">
+                    <button data-filter="semua" class="filter-btn active px-6 py-2 rounded-xl text-sm font-semibold bg-accent text-dark-bg transition-all">Semua</button>
+                    <button data-filter="web" class="filter-btn px-6 py-2 rounded-xl text-sm font-semibold bg-dark-surface border border-dark-border text-neutral-300 hover:border-accent hover:text-accent transition-all">Web</button>
+                    <button data-filter="uiux" class="filter-btn px-6 py-2 rounded-xl text-sm font-semibold bg-dark-surface border border-dark-border text-neutral-300 hover:border-accent hover:text-accent transition-all">Akademik</button>
+                    <button data-filter="CS" class="filter-btn px-6 py-2 rounded-xl text-sm font-semibold bg-dark-surface border border-dark-border text-neutral-300 hover:border-accent hover:text-accent transition-all">Community Service</button>
+                </div>
+
+                <!-- Grid Proyek -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Proyek 1 -->
+                    <article data-category="web" class="project-card bg-dark-surface border border-dark-border rounded-3xl overflow-hidden group reveal hover:border-accent/60 transition-all">
+                        <div class="relative h-52 overflow-hidden">
+                            <img 
+                                src="assets/pulih.png" 
+                                alt="Website Dashboard kesehatan"
+                                onerror="this.src='https://placehold.co/700x450/242424/00c896?text=Proyek+Web'"
+                                class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                            >
+                           
+                        </div>
+                        <div class="p-6">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-accent">Web Development</span>
+                            <h3 class="font-display text-lg font-bold text-white mt-1 mb-2">Dashboard Analisis Kesehatan</h3>
+                            <p class="text-neutral-400 text-sm mb-4">Situs web dokumentasi riset yang menyajikan latar belakang ilmiah, formulasi laboratorium, serta prinsip transparansi data.</p>
+                            <a href="https://strong-sfogliatella-ff9fe9.netlify.app/" target="_blank" rel="noopener noreferrer" onclick=" showToast('Membuka Detail Proyek...')" class="inline-flex items-center gap-1.5 text-sm font-medium text-neutral-200 hover:text-accent transition-colors">
+                                <span>Lihat Demo</span> <i class="ri-arrow-right-up-line"></i>
+                            </a>
+                        </div>
+                    </article>
+                    <!-- Proyek 2 -->
+                    <article data-category="web" class="project-card bg-dark-surface border border-dark-border rounded-3xl overflow-hidden group reveal hover:border-accent/60 transition-all">
+                        <div class="relative h-52 overflow-hidden">
+                            <img 
+                                src="assets/cmdcenter.png" 
+                                alt="Website Command Center hybrid pribadi"
+                                onerror="this.src='https://placehold.co/700x450/242424/00c896?text=Proyek+Web'"
+                                class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                            >
+                           
+                        </div>
+                        <div class="p-6">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-accent">Web Development</span>
+                            <h3 class="font-display text-lg font-bold text-white mt-1 mb-2">Command Center Hybrid</h3>
+                            <p class="text-neutral-400 text-sm mb-4">Situs web Command Center hybrid pribadi yang mengintegrasikan berbagai fitur dan layanan dalam satu platform.</p>
+                            <a href="assets/CommandCenter/dashboard.html" target="_blank" rel="noopener noreferrer" onclick=" showToast('Membuka Detail Proyek...')" class="inline-flex items-center gap-1.5 text-sm font-medium text-neutral-200 hover:text-accent transition-colors">
+                                <span>Lihat Demo</span> <i class="ri-arrow-right-up-line"></i>
+                            </a>
+                        </div>
+                    </article>
+                    <!-- Proyek 6 -->
+                    <article data-category="uiux" class="project-card bg-dark-surface border border-dark-border rounded-3xl overflow-hidden group reveal hover:border-accent/60 transition-all">
+                        <div class="relative h-52 overflow-hidden">
+                            <img 
+                                src="assets/I2ASPO.jpg" 
+                                alt="Gold Medal Indonesia International Applied Science Project Olympiad"
+                                onerror="this.src='https://placehold.co/700x450/242424/00c896?text=On+Going+Certificate+Gold+Medal+I2ASPO'"
+                                class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                            >
+                           
+                        </div>
+                        <div class="p-6">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-accent">Indonesia International Applied Science Project Olympiad</span>
+                            <h3 class="font-display text-lg font-bold text-white mt-1 mb-2">Gold Medal Indonesia International Applied Science Project Olympiad</h3>
+                            <p class="text-neutral-400 text-sm mb-4">PULIH Clean & Patch is a two-stage wound-care concept combining a cleansing formulation and a hydrogel-based dressing under development.</p>
+                            <a href="assets/I2ASPO.jpg" target="_blank" rel="noopener noreferrer" onclick=" showToast('Membuka Detail Proyek...')" class="inline-flex items-center gap-1.5 text-sm font-medium text-neutral-200 hover:text-accent transition-colors">
+                                <span>Lihat sertifikat</span> <i class="ri-arrow-right-up-line"></i>
+                            </a>
+                        </div>
+                    </article>
+                    <!-- Proyek 3 -->
+                    <article data-category="uiux" class="project-card bg-dark-surface border border-dark-border rounded-3xl overflow-hidden group reveal hover:border-accent/60 transition-all">
+                        <div class="relative h-52 overflow-hidden">
+                            <img 
+                                src="assets/GLCS.jpg" 
+                                alt="Silver Medal Global Competition for Life Science"
+                                onerror="this.src='https://placehold.co/700x450/242424/00c896?text=Proyek+Web'"
+                                class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                            >
+                           
+                        </div>
+                        <div class="p-6">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-accent">Global Competition for Life Science</span>
+                            <h3 class="font-display text-lg font-bold text-white mt-1 mb-2">Silver Medal Global Competition for Life Science</h3>
+                            <p class="text-neutral-400 text-sm mb-4">Optimization of Moringa Seeds (Moringa oleifera) as a Bio-Adsorbent for PAH Carcinogens and FFA in Used Cooking Oil Purification</p>
+                            <a href="assets/GLCS.jpg" target="_blank" rel="noopener noreferrer" onclick=" showToast('Membuka Detail Proyek...')" class="inline-flex items-center gap-1.5 text-sm font-medium text-neutral-200 hover:text-accent transition-colors">
+                                <span>Lihat sertifikat</span> <i class="ri-arrow-right-up-line"></i>
+                            </a>
+                        </div>
+                    </article>
+
+                    <!-- Proyek 4 -->
+                    <article data-category="uiux" class="project-card bg-dark-surface border border-dark-border rounded-3xl overflow-hidden group reveal hover:border-accent/60 transition-all">
+                        <div class="relative h-52 overflow-hidden">
+                            <img 
+                                src="assets/BISF.jpg" 
+                                alt="Silver Medal Global Competition for Life Science"
+                                onerror="this.src='https://placehold.co/700x450/242424/00c896?text=Proyek+Web'"
+                                class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                            >
+                           
+                        </div>
+                        <div class="p-6">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-accent">Bali International Science Fair</span>
+                            <h3 class="font-display text-lg font-bold text-white mt-1 mb-2">Silver Medal Bali International Science Fair</h3>
+                            <p class="text-neutral-400 text-sm mb-4">The Utilization of Anthocyanin Extract from Butterfly Pea Flower (Clitoria ternatea) as a Color Indicator in Smart Packaging for Detecting Beef Spoilage</p>
+                            <a href="assets/BISF.jpg" target="_blank" rel="noopener noreferrer" onclick=" showToast('Membuka Detail Proyek...')" class="inline-flex items-center gap-1.5 text-sm font-medium text-neutral-200 hover:text-accent transition-colors">
+                                <span>Lihat sertifikat</span> <i class="ri-arrow-right-up-line"></i>
+                            </a>
+                        </div>
+                    </article>
+                    <!-- Proyek 5 -->
+                    <article data-category="uiux" class="project-card bg-dark-surface border border-dark-border rounded-3xl overflow-hidden group reveal hover:border-accent/60 transition-all">
+                        <div class="relative h-52 overflow-hidden">
+                            <img 
+                                src="assets/ISIF.jpg" 
+                                alt="Silver Medal Global Competition for Life Science"
+                                onerror="this.src='https://placehold.co/700x450/242424/00c896?text=Proyek+Web'"
+                                class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                            >
+                           
+                        </div>
+                        <div class="p-6">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-accent">International Science Innovation Fair</span>
+                            <h3 class="font-display text-lg font-bold text-white mt-1 mb-2">Silver Medal International Science Innovation Fair</h3>
+                            <p class="text-neutral-400 text-sm mb-4"> i-VAR: A Comparative Study of Human Hair Waste and Sansevieria trifasciata-Based Absorbent for Integrated Indoor Air Filtration</p>
+                            <a href="assets/ISIF.jpg" target="_blank" rel="noopener noreferrer" onclick=" showToast('Membuka Detail Proyek...')" class="inline-flex items-center gap-1.5 text-sm font-medium text-neutral-200 hover:text-accent transition-colors">
+                                <span>Lihat sertifikat</span> <i class="ri-arrow-right-up-line"></i>
+                            </a>
+                        </div>
+                    </article>
+                    <!-- Proyek 7 -->
+                    <article data-category="CS" class="project-card bg-dark-surface border border-dark-border rounded-3xl overflow-hidden group reveal hover:border-accent/60 transition-all">
+                        <div class="relative h-52 overflow-hidden">
+                            <img 
+                                src="assets/CSasik.JPG" 
+                                alt="Silver Medal Global Competition for Life Science"
+                                onerror="this.src='https://placehold.co/700x450/242424/00c896?text=Proyek+Web'"
+                                class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                            >
+                           
+                        </div>
+                        <div class="p-6">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-accent">Community Service</span>
+                            <h3 class="font-display text-lg font-bold text-white mt-1 mb-2">Kegiatan Pengabdian SD Negeri 2 Gampingan</h3>
+                            <p class="text-neutral-400 text-sm mb-4">Terlibat aktif dalam kegiatan sosial dan kerelawanan melalui edukasi sambil bermain, dan aksi nyata yang berdampak di SDN2 Gampingan.e</p>
+                            <a href="assets/buktiCS.JPG" target="_blank" rel="noopener noreferrer" onclick=" showToast('Membuka Detail Proyek...')" class="inline-flex items-center gap-1.5 text-sm font-medium text-neutral-200 hover:text-accent transition-colors">
+                                <span>Lihat Bukti</span> <i class="ri-arrow-right-up-line"></i>
+                            </a>
+                        </div>
+                    </article>
+                    <!-- Proyek 8 -->
+                    <article data-category="CS" class="project-card bg-dark-surface border border-dark-border rounded-3xl overflow-hidden group reveal hover:border-accent/60 transition-all">
+                        <div class="relative h-52 overflow-hidden">
+                            <img 
+                                src="assets/bantara.jpg" 
+                                alt="Pemangku Adat Ambalan Taruna Nusantara Kampus Malang"
+                                onerror="this.src='https://placehold.co/700x450/242424/00c896?text=Proyek+Web'"
+                                class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                            >
+                           
+                        </div>
+                        <div class="p-6">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-accent">Organisasi</span>
+                            <h3 class="font-display text-lg font-bold text-white mt-1 mb-2">Pemangku Adat Ambalan Taruna Nusantara Kampus Malang</h3>
+                            <p class="text-neutral-400 text-sm mb-4"> berperan aktif dalam kepramukaan sekaligus Bertanggung jawab menjaga nilai, etika, kedisiplinan, dan tradisi ambalan.</p>
+                            <a href="https://drive.google.com/file/d/1Bg7wY_UOFLJdd_qobn__tZPv-zSOf0cZ/view?usp=sharing" target="_blank" rel="noopener noreferrer" onclick=" showToast('Membuka Detail Proyek...')" class="inline-flex items-center gap-1.5 text-sm font-medium text-neutral-200 hover:text-accent transition-colors">
+                                <span>Lihat Bukti</span> <i class="ri-arrow-right-up-line"></i>
+                            </a>
+                        </div>
+                    </article>
+                    
+                    
+
+
+                    
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== BAGIAN KONTAK (CONTACT) ==================== -->
+        <section id="kontak" class="py-24 bg-dark-surface/50 border-t border-dark-border/50">
+            <div class="max-w-6xl mx-auto px-5 sm:px-8">
+                <div class="text-center mb-16 reveal">
+                    <span class="text-accent font-medium text-sm uppercase tracking-widest">Hubungi</span>
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-2">Mari Bekerja Sama</h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+                    <!-- Informasi Kontak Langsung -->
+                    <div class="lg:col-span-5 space-y-5 reveal">
+                        <div class="bg-dark-card border border-dark-border rounded-2xl p-6 flex items-center gap-4 hover:border-accent/50 transition-colors">
+                            <div class="w-12 h-12 rounded-xl bg-accent/10 text-accent flex items-center justify-center text-2xl shrink-0">
+                                <i class="ri-mail-line"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-neutral-400">Email</p>
+                                <a href="mailto:masmumtazraziqmahdiya@gmail.com" class="text-white font-medium hover:text-accent transition-colors">masmumtazraziqmahdiya@gmail.com</a>
+                            </div>
+                        </div>
+
+                        <div class="bg-dark-card border border-dark-border rounded-2xl p-6 flex items-center gap-4 hover:border-accent/50 transition-colors">
+                            <div class="w-12 h-12 rounded-xl bg-accent/10 text-accent flex items-center justify-center text-2xl shrink-0">
+                                <i class="ri-whatsapp-line"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-neutral-400">WhatsApp / Telepon</p>
+                                <a href="https://wa.me/6282177653099" target="_blank" rel="noopener noreferrer" class="text-white font-medium hover:text-accent transition-colors">+62 821-7765-3099</a>
+                            </div>
+                        </div>
+
+                        <div class="bg-dark-card border border-dark-border rounded-2xl p-6 flex items-center gap-4 hover:border-accent/50 transition-colors">
+                            <div class="w-12 h-12 rounded-xl bg-accent/10 text-accent flex items-center justify-center text-2xl shrink-0">
+                                <i class="ri-map-pin-2-line"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-neutral-400">Lokasi</p>
+                                <p class="text-white font-medium">SMA Taruna Nusantara Kampus Malang, Kepanjen, Pagak, Malang, Indonesia</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Formulir Kontak -->
+                    <!-- Formulir Kontak -->
+                <div class="lg:col-span-7 reveal">
+                   <form id="contact-form" action="https://api.web3forms.com/submit" method="POST" class="bg-dark-card border border-dark-border rounded-3xl p-6 sm:p-8 space-y-5" novalidate>
+                        <input type="hidden" name="access_key" value="b93b14a2-4683-48e1-b943-6b66a5451562">
+                        <input type="hidden" name="subject" value="Pesan Baru dari Formulir Kontak">
+                        <input type="hidden" name="from_name" value="Website Portfolio">
+                        <input type="checkbox" name="botcheck" class="hidden" style="display: none;">
+
+                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <div>
+                            <label for="nama" class="block text-sm font-medium text-neutral-300 mb-2">Nama Lengkap</label>
+                           <input type="text" id="nama" name="name" required placeholder="Masukkan nama Anda" class="w-full px-4 py-3.5 rounded-xl bg-dark-bg border border-dark-border text-white placeholder-neutral-500 focus:outline-none focus:border-accent transition-colors">
+                     </div>
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-neutral-300 mb-2">Alamat Email</label>
+                            <input type="email" id="email" name="email" required placeholder="contoh@email.com" class="w-full px-4 py-3.5 rounded-xl bg-dark-bg border border-dark-border text-white placeholder-neutral-500 focus:outline-none focus:border-accent transition-colors">
+                            </div>
+                    </div>
+                    <div>
+                        <label for="pesan" class="block text-sm font-medium text-neutral-300 mb-2">Pesan Anda</label>
+                            <textarea id="pesan" name="message" rows="5" required placeholder="Ceritakan sedikit tentang proyek atau kebutuhan Anda..." class="w-full px-4 py-3.5 rounded-xl bg-dark-bg border border-dark-border text-white placeholder-neutral-500 focus:outline-none focus:border-accent transition-colors resize-none"></textarea>
+                        </div>
+
+                    <!-- Area Pesan Status Validasi -->
+                        <p id="form-status" class="text-sm hidden"></p>
+
+                    <button type="submit" id="submit-btn" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-accent text-dark-bg font-semibold hover:bg-accent-hover transition-all shadow-lg shadow-accent/20 flex items-center justify-center gap-2">
+                        <span>Kirim Pesan</span>
+                     <i class="ri-send-plane-fill"></i>
+                 </button>
+                </form>
+              </div>
+
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-dark-bg border-t border-dark-border py-12">
+        <div class="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="text-center md:text-left">
+                <a href="#beranda" class="font-display text-2xl font-bold text-white">TAZRM<span class="text-accent">.</span></a>
+                <p class="text-neutral-500 text-sm mt-1">Student | Developer | Research Enthusiast</p>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-6 text-sm text-neutral-400">
+                <a href="#beranda" class="hover:text-accent transition-colors">Beranda</a>
+                <a href="#tentang" class="hover:text-accent transition-colors">Tentang</a>
+                <a href="#layanan" class="hover:text-accent transition-colors">Layanan</a>
+                <a href="#proyek" class="hover:text-accent transition-colors">Proyek</a>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <a href="https://github.com/tazrm456/" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-lg bg-dark-surface border border-dark-border flex items-center justify-center text-neutral-300 hover:bg-accent hover:text-dark-bg transition-colors"><i class="ri-github-fill"></i></a>
+                <a href="https://www.linkedin.com/in/mumtaz-raziq-mahdiya/" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-lg bg-dark-surface border border-dark-border flex items-center justify-center text-neutral-300 hover:bg-accent hover:text-dark-bg transition-colors"><i class="ri-linkedin-fill"></i></a>
+                <a href="https://instagram.com/tazrm2023/" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-lg bg-dark-surface border border-dark-border flex items-center justify-center text-neutral-300 hover:bg-accent hover:text-dark-bg transition-colors"><i class="ri-instagram-line"></i></a>
+            </div>
+        </div>
+        <div class="max-w-6xl mx-auto px-5 sm:px-8 mt-8 pt-6 border-t border-dark-border/60 text-center text-xs text-neutral-500">
+            &copy; <span id="year">2026</span> TAZRM. Student | Developer | Research Enthusiast.
+        </div>
+    </footer>
+
+    <!-- ==================== TOMBOL SCROLL UP ==================== -->
+    <a href="#beranda" id="scroll-up" aria-label="Kembali ke atas" class="fixed bottom-6 right-6 w-12 h-12 rounded-xl bg-accent text-dark-bg flex items-center justify-center text-2xl shadow-lg shadow-accent/30 opacity-0 pointer-events-none translate-y-4 transition-all duration-300 hover:-translate-y-1 z-40">
+        <i class="ri-arrow-up-line"></i>
+    </a>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-dark-card border border-accent text-white px-6 py-3 rounded-xl shadow-2xl flex items-center gap-3 z-50 opacity-0 pointer-events-none translate-y-4 transition-all duration-300">
+        <i class="ri-checkbox-circle-fill text-accent text-xl"></i>
+        <span id="toast-message" class="text-sm font-medium">Notifikasi</span>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Update tahun otomatis di footer
+            document.getElementById('year').textContent = new Date().getFullYear();
+
+            /* ---------- 1. Navigasi Mobile (Drawer) ---------- */
+            const navMenu = document.getElementById('nav-menu');
+            const navToggle = document.getElementById('nav-toggle');
+            const navClose = document.getElementById('nav-close');
+            const navOverlay = document.getElementById('nav-overlay');
+            const mobileLinks = document.querySelectorAll('.mobile-link');
+
+            function openMenu() {
+                navMenu.style.right = '0';
+                navOverlay.classList.remove('hidden');
+                setTimeout(() => navOverlay.classList.remove('opacity-0'), 10);
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeMenu() {
+                navMenu.style.right = '-100%';
+                navOverlay.classList.add('opacity-0');
+                setTimeout(() => navOverlay.classList.add('hidden'), 300);
+                document.body.style.overflow = '';
+            }
+
+            navToggle.addEventListener('click', openMenu);
+            navClose.addEventListener('click', closeMenu);
+            navOverlay.addEventListener('click', closeMenu);
+            mobileLinks.forEach(link => link.addEventListener('click', closeMenu));
+
+            /* ---------- 2. Efek Header Blur & Tombol Scroll Up ---------- */
+            const header = document.getElementById('header');
+            const scrollUpBtn = document.getElementById('scroll-up');
+            const sections = document.querySelectorAll('section[id]');
+            const navLinks = document.querySelectorAll('.nav-link');
+
+            window.addEventListener('scroll', () => {
+                const scrollY = window.scrollY;
+
+                // Efek Header saat scroll
+                if (scrollY > 40) {
+                    header.classList.add('bg-dark-bg/85', 'backdrop-blur-md', 'border-dark-border', 'shadow-lg');
+                    header.classList.remove('border-transparent');
+                } else {
+                    header.classList.remove('bg-dark-bg/85', 'backdrop-blur-md', 'border-dark-border', 'shadow-lg');
+                    header.classList.add('border-transparent');
+                }
+
+                // Tampilkan Tombol Scroll Up
+                if (scrollY >= 400) {
+                    scrollUpBtn.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+                } else {
+                    scrollUpBtn.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+                }
+
+                // Indikator Link Aktif saat Scroll
+                sections.forEach(current => {
+                    const sectionHeight = current.offsetHeight;
+                    const sectionTop = current.offsetTop - 120;
+                    const sectionId = current.getAttribute('id');
+
+                    if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
+                        navLinks.forEach(link => {
+                            link.classList.remove('active-link');
+                            if (link.getAttribute('href') === `#${sectionId}`) {
+                                link.classList.add('active-link');
+                            }
+                        });
+                    }
+                });
+            });
+
+            /* ---------- 3. Filter Proyek ---------- */
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            const projectCards = document.querySelectorAll('.project-card');
+
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // Reset style tombol aktif
+                    filterBtns.forEach(b => {
+                        b.classList.remove('bg-accent', 'text-dark-bg');
+                        b.classList.add('bg-dark-surface', 'border', 'border-dark-border', 'text-neutral-300');
+                    });
+
+                    // Set tombol aktif
+                    btn.classList.remove('bg-dark-surface', 'border', 'border-dark-border', 'text-neutral-300');
+                    btn.classList.add('bg-accent', 'text-dark-bg');
+
+                    const filterValue = btn.getAttribute('data-filter');
+
+                    projectCards.forEach(card => {
+                        const category = card.getAttribute('data-category');
+                        if (filterValue === 'semua' || category === filterValue) {
+                            card.classList.remove('hidden');
+                            setTimeout(() => {
+                                card.style.opacity = '1';
+                                card.style.transform = 'scale(1)';
+                            }, 20);
+                        } else {
+                            card.style.opacity = '0';
+                            card.style.transform = 'scale(0.95)';
+                            setTimeout(() => card.classList.add('hidden'), 200);
+                        }
+                    });
+                });
+            });
+
+            /* ---------- 4. Validasi & Simulasi Formulir Kontak ---------- */
+            const contactForm = document.getElementById('contact-form');
+            const formStatus = document.getElementById('form-status');
+
+            contactForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                const nama = document.getElementById('nama').value.trim();
+                const email = document.getElementById('email').value.trim();
+                const pesan = document.getElementById('pesan').value.trim();
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+                if (!nama || !email || !pesan) {
+                    formStatus.textContent = 'Mohon lengkapi semua kolom formulir terlebih dahulu.';
+                    formStatus.className = 'text-sm text-rose-400 block';
+                    return;
+                }
+
+                if (!emailRegex.test(email)) {
+                    formStatus.textContent = 'Format alamat email tidak valid.';
+                    formStatus.className = 'text-sm text-rose-400 block';
+                    return;
+                }
+
+                // Simulasi sukses
+                formStatus.textContent = 'Terima kasih! Pesan Anda berhasil dikirim (simulasi).';
+                formStatus.className = 'text-sm text-accent block';
+                showToast('Pesan berhasil dikirim kepada Mumtaz!');
+                contactForm.reset();
+
+                setTimeout(() => {
+                    formStatus.classList.add('hidden');
+                }, 5000);
+            });
+
+            /* ---------- 5. Animasi Scroll Reveal (IntersectionObserver) ---------- */
+            const revealElements = document.querySelectorAll('.reveal');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                    }
+                });
+            }, {
+                threshold: 0.12
+            });
+
+            revealElements.forEach(el => observer.observe(el));
+        });
+
+        /* ---------- Fungsi Toast Global ---------- */
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            toastMessage.textContent = message;
+
+            toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+            }, 3000);
+        }
+    </script>
+    
+
+</body>
+<script>
+const form = document.getElementById("contact-form");
+const statusText = document.getElementById("form-status");
+const submitBtn = document.getElementById("submit-btn");
+
+form.addEventListener("submit", async function (e) {
+  e.preventDefault();
+
+  const nama = document.getElementById("nama").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const pesan = document.getElementById("pesan").value.trim();
+
+  if (!nama || !email || !pesan) {
+    statusText.textContent = "Harap isi semua kolom terlebih dahulu.";
+    statusText.className = "text-sm text-red-400";
+    return;
+  }
+
+  submitBtn.disabled = true;
+  statusText.textContent = "Mengirim pesan...";
+  statusText.className = "text-sm text-neutral-400";
+
+  try {
+    const formData = new FormData(form);
+    const response = await fetch(form.action, {
+      method: form.method,
+      body: formData,
+      headers: { Accept: "application/json" }
+    });
+
+    const result = await response.json();
+
+    if (response.ok && result.success) {
+      statusText.textContent = "Pesan berhasil terkirim! Terima kasih.";
+      statusText.className = "text-sm text-green-400";
+      form.reset();
+    } else {
+      statusText.textContent = result.message || "Gagal mengirim pesan. Coba lagi nanti.";
+      statusText.className = "text-sm text-red-400";
+    }
+  } catch (error) {
+    statusText.textContent = "Terjadi kesalahan jaringan.";
+    statusText.className = "text-sm text-red-400";
+  } finally {
+    submitBtn.disabled = false;
+  }
+});
+</script>
+</html>
